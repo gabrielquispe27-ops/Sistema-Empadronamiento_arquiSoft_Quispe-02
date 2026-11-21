@@ -31,7 +31,8 @@ class EmpadronamientoController extends Controller
      */
     public function create(): View
     {
-        return view('captura.create');
+        $zonas = \Illuminate\Support\Facades\DB::table('zonas')->orderBy('nombre')->get();
+        return view('captura.create', compact('zonas'));
     }
 
     /**
