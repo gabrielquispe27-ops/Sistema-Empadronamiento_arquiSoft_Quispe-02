@@ -7,7 +7,7 @@
  *    ni las llamadas a /captura/consultar-dni/: pasan directo a la red, sin caché.
  *    (La cola offline y la sincronización viven en el cliente y no se alteran.)
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE_PAGES = 'dc-paginas-' + VERSION;
 const CACHE_ASSETS = 'dc-assets-' + VERSION;
 const CACHES_ACTUALES = [CACHE_PAGES, CACHE_ASSETS];
@@ -17,9 +17,10 @@ const NETWORK_TIMEOUT_MS = 5000; // señal débil: si hay copia, se usa tras est
 const PAGINAS_PRECACHE = ['/login', '/captura'];
 
 const ASSETS_PRECACHE = [
-    '/manifest.json',
     '/icons/icon-192.svg',
     '/icons/icon-512.svg',
+    '/icons/icon-192.png',
+    '/icons/icon-512.png',
     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js',
     'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
@@ -43,8 +44,8 @@ self.addEventListener('install', (event) => {
 
         // Best-effort: un recurso que falle (p. ej. /captura sin sesión) no aborta la instalación.
         await Promise.allSettled(ASSETS_PRECACHE.map(async (url) => {
-            const res = await fetch(new Request(url, { mode: 'no-cors', credentials: 'omit' }));
-            if (esCacheable(res)) await assets.put(url, res);
+            const res = await fetch(new Request(url, url.startsWith('/') ? { credentials: 'same-origin' } : { mode: 'no-cors', credentials: 'omit' }));
+            if (esCacheable(res) && !esHtml(res)) await assets.put(url, res);
         }));
         await Promise.allSettled(PAGINAS_PRECACHE.map(async (url) => {
             const res = await fetch(url, { credentials: 'same-origin' });
@@ -127,7 +128,7 @@ async function cacheFirstAsset(request) {
 
     try {
         const res = await fetch(request);
-        if (esCacheable(res)) cache.put(request, res.clone());
+        if (esCacheable(res) && !esHtml(res)) cache.put(request, res.clone());
         return res;
     } catch (err) {
         const alterna = await cache.match(request.url, { ignoreVary: true });
@@ -166,7 +167,6 @@ function esAsset(url, mismoOrigen) {
     return (
         url.pathname.startsWith('/icons/') ||
         url.pathname.startsWith('/build/') ||
-        url.pathname === '/manifest.json' ||
         /\.(?:css|js|svg|png|jpe?g|gif|webp|ico|woff2?|ttf)$/i.test(url.pathname)
     );
 }
