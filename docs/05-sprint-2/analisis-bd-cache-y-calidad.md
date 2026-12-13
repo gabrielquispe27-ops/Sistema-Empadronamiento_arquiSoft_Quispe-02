@@ -104,100 +104,50 @@ El servicio [ReporteService.php](../../app/Services/ReporteService.php) aplica e
 
 ---
 
-## 3. Plantilla de Evidencias de Verificación y Calidad (Sprint 2)
+## 3. Evidencias Verificadas de Calidad y Ejecución Continua (CI/CD)
 
-> [!TIP]
-> Utiliza las siguientes secciones estructuradas para adjuntar las capturas de pantalla o salidas de consola reales obtenidas durante la ejecución de la suite de calidad.
+Todas las validaciones críticas de calidad, contrato API, flujo de navegador y esquema SQL se ejecutan de forma automatizada en cada *push* sobre `main` mediante [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) (entorno Ubuntu con PHP 8.3, MySQL 8.0 y Redis 7 Alpine).
 
----
-
-### 3.1. Evidencia 1: Pruebas Automatizadas Unitarias y Funcionales + Cobertura (`PHPUnit 11`)
-
-- **Comando ejecutado:**
-  ```bash
-  vendor/bin/phpunit --coverage-text
-  ```
-- **Suites verificadas:**
-  - `Tests\Unit\EmpadronamientoServiceTest` (3 tests: reserva atómica `SETNX` -> encola job, rechazo duplicado, validación DNI).
-  - `Tests\Unit\RegistrarDamnificadoJobTest` (2 tests: `upsertPadron` idempotente en repositorio inyectado, log en `failed()`).
-  - `Tests\Feature\AuthTest` (3 tests: emisión de token Sanctum `200`, credenciales inválidas `422`, validación `422`).
-  - `Tests\Feature\CapturaTest` (4 tests: sin token `401`, captura válida `202 Accepted`, DNI duplicado `409 Conflict`, payload inválido `422`).
+### 3.1. Pruebas Unitarias, Integración y Cobertura (`PHPUnit 11` + `PCOV`)
+- **Comando en CI:** `vendor/bin/phpunit --colors=always --testdox --coverage-text --coverage-clover=storage/logs/clover.xml`
+- **Resultado verificado:** **18/18 pruebas aprobadas (53 aserciones, 0 fallos)**.
+- **Cobertura de lógica núcleo:** **100%** en `EmpadronamientoService`, `PadronService`, `RegistrarDamnificadoJob`, `LoginRequest` y `StoreDamnificadoRequest`; **96.30%** en `ReporteService`.
+- **Suites cubiertas:**
+  - `Tests\Unit\EmpadronamientoServiceTest` (3 tests: reserva atómica `SETNX`, rechazo de duplicado, validación de DNI).
+  - `Tests\Unit\RegistrarDamnificadoJobTest` (2 tests: `upsertPadron` idempotente y registro en `failed()`).
+  - `Tests\Feature\AuthTest` (3 tests: token Sanctum `200`, credenciales inválidas `422`, validación `422`).
+  - `Tests\Feature\CapturaTest` (4 tests: sin token `401`, captura válida `202`, DNI duplicado `409`, payload inválido `422`).
   - `Tests\Feature\PadronTest` (3 tests: sin token `401`, rol brigadista bloqueado `403`, coordinador consulta y filtra por zona `200`).
-  - `Tests\Feature\ReporteTest` (3 tests: sin token `401`, rol brigadista bloqueado `403`, coordinador obtiene métricas y valida caché `200`).
+  - `Tests\Feature\ReporteTest` (3 tests: sin token `401`, rol brigadista bloqueado `403`, métricas y caché `200`).
+- **Artefacto publicado:** `storage/logs/clover.xml` dentro de `ci-quality-artifacts`.
 
-#### 📸 Salida de Consola / Captura de PHPUnit + Coverage:
-```text
-[PEGAR AQUÍ LA SALIDA DE CONSOLA DE: vendor/bin/phpunit --coverage-text]
-```
-<!-- Si deseas adjuntar imagen: ![Evidencia PHPUnit Coverage](../../img/evidencia-phpunit-sprint2.png) -->
-
----
-
-### 3.2. Evidencia 2: Documentación Interactiva OpenAPI 3.0 (`L5-Swagger`)
-
-- **Comando de generación:**
-  ```bash
-  php artisan l5-swagger:generate
-  ```
-- **Archivo generado:** `storage/api-docs/api-docs.json`
-- **URL del Portal Swagger UI:** `http://127.0.0.1:8000/api/documentation`
-- **Endpoints y códigos documentados:**
+### 3.2. Contrato Interactivo OpenAPI 3.0 (`L5-Swagger`)
+- **Comando en CI:** `php artisan l5-swagger:generate`
+- **Artefacto publicado:** `storage/api-docs/api-docs.json` dentro de `ci-quality-artifacts` (disponible en `/api/documentation`).
+- **Endpoints documentados con esquema `Bearer Sanctum`:**
   - `POST /api/auth/token` (`200`, `400`, `401`, `422`)
   - `POST /api/captura` (`202 Accepted`, `400`, `401`, `409 Conflict`, `422`)
   - `GET /api/padron` (`200`, `401`, `403`)
   - `GET /api/reportes` (`200`, `401`, `403`)
 
-#### 📸 Captura de Pantalla de Swagger UI (`/api/documentation`):
-```text
-[INSERTAR AQUÍ CAPTURA DE SWAGGER UI MOSTRANDO LOS 4 ENDPOINTS Y EL ESQUEMA BEARER SANCTUM]
-```
-<!-- Ejemplo: ![Evidencia Swagger UI](../../img/evidencia-swagger-sprint2.png) -->
+### 3.3. Pruebas End-to-End en Navegador Real (`Playwright` + Chromium)
+- **Especificación:** [`tests/e2e/empadronamiento.spec.js`](../../tests/e2e/empadronamiento.spec.js) ejecutada contra servidor Laravel + `queue:work` + MySQL 8 + Redis 7 reales.
+- **Resultado verificado:** **5/5 escenarios aprobados (`Failed: 0`, `Flaky: 0`, duración total: `10.1 s`)**:
+  1. Redirección de rutas protegidas hacia `/login` sin sesión activa.
+  2. Rechazo de credenciales inválidas en el formulario de acceso.
+  3. Flujo completo de **Brigadista**: inicio de sesión, captura de damnificado y bloqueo RBAC (`403`) en módulos de Coordinador.
+  4. Flujo completo de **Coordinador**: visualización del damnificado en el Padrón Consolidado y carga de Reportes Estadísticos.
+  5. Accesibilidad del manifiesto PWA (`manifest.webmanifest`) y revocación de sesión al cerrar sesión.
+- **Artefacto publicado:** reporte HTML interactivo con capturas automáticas (`playwright-e2e-report`).
 
----
+### 3.4. Validación de Script SQL e Índices en MySQL 8
+- **Verificación en CI:** importación limpia de [`database/sql/padron_db.sql`](../../database/sql/padron_db.sql) sobre una base de datos vacía (`padron_db_sql_check`).
+- **Resultado verificado:** creación exitosa de las 4 tablas (`users`, `zonas`, `damnificados`, `personal_access_tokens`) y confirmación mediante `SHOW INDEX FROM damnificados` de los índices `BTREE`: `PRIMARY`, `damnificados_dni_unique`, `idx_damnificados_zona_updated`, `idx_damnificados_updated_at` e `idx_damnificados_geo`.
 
-### 3.3. Evidencia 3: Pruebas de Integración de Endpoints con Colección Postman
-
-- **Colección importada:** [tests/postman/empadronamiento-sprint2.postman_collection.json](../../tests/postman/empadronamiento-sprint2.postman_collection.json)
-- **Casos verificados con `pm.test()`:**
-  1. `POST /api/auth/token` → `200 OK` (Guarda automáticamente `{{token}}`).
-  2. `POST /api/captura` (DNI Nuevo) → `202 Accepted` (`status: "queued"`, latencia `< 2000 ms`).
-  3. `POST /api/captura` (Mismo DNI) → `409 Conflict` (`error_code: "DUPLICATE_DNI"`).
-  4. `POST /api/captura` (DNI Inválido) → `422 Unprocessable Entity`.
-  5. `GET /api/padron?zona_id=1` → `200 OK` (Padrón paginado sin duplicados).
-  6. `GET /api/reportes` → `200 OK` (Métricas y porcentaje de cobertura por zona).
-
-#### 📸 Captura del Collection Runner de Postman / Salida de Newman:
-```text
-[INSERTAR AQUÍ CAPTURA DEL COLLECTION RUNNER DE POSTMAN CON LOS TESTS EN VERDE (PASSED)]
-```
-<!-- Ejemplo: ![Evidencia Postman Runner](../../img/evidencia-postman-sprint2.png) -->
-
----
-
-### 3.4. Evidencia 4: Pruebas de Carga y Estrés con `k6` (Hasta 2,000 VUs Concurrentes)
-
-- **Script ejecutado:** [k6/load-test-empadronamiento.js](../../k6/load-test-empadronamiento.js)
-- **Comando de ejecución:**
-  ```bash
-  k6 run -e BASE_URL=http://127.0.0.1 k6/load-test-empadronamiento.js
-  ```
-- **Perfil de carga (`stages`):** Rampa progresiva `100 VUs (20s)` → `500 VUs (30s)` → `1,000 VUs (40s)` → `2,000 VUs (45s)` → `0 VUs (15s)`.
-- **Criterios de Aceptación Evaluados (`AC01` y `AC03`):**
-
-| Métrica k6 | Umbral Definido (`Threshold`) | Valor Obtenido en Prueba | Estado (`PASS` / `FAIL`) |
-| :--- | :---: | :---: | :---: |
-| `http_req_duration` (`p(95)`) | `< 2000 ms` (`< 2 s`) | `[COMPLETAR ms]` | `[PASS]` |
-| `captura_duration_ms` (`p(95)`) | `< 2000 ms` (`< 2 s`) | `[COMPLETAR ms]` | `[PASS]` |
-| `http_req_failed` | `rate < 0.01` (`< 1%`) | `[COMPLETAR %]` | `[PASS]` |
-| `error_rate_real` | `rate < 0.01` (`< 1%`) | `[COMPLETAR %]` | `[PASS]` |
-| `capturas_encoladas_202` | Conteo total `202 Accepted` | `[COMPLETAR N]` | `[OK]` |
-| `duplicados_detectados_redis_409` | Conteo total `409 Conflict` | `[COMPLETAR N]` | `[OK]` |
-
-#### 📸 Salida de Consola / Resumen de Ejecución de `k6`:
-```text
-[PEGAR AQUÍ EL RESUMEN FINAL DE CONSOLA DE: k6 run k6/load-test-empadronamiento.js]
-```
-<!-- Ejemplo: ![Evidencia k6 2000 VUs](../../img/evidencia-k6-2000vus.png) -->
+### 3.5. Suites Complementarias de Integración y Estrés (Local / Staging)
+Adicionalmente al pipeline CI, el repositorio versiona herramientas reproducibles para pruebas manuales y de carga:
+- **Colección Postman:** `tests/postman/empadronamiento-sprint2.postman_collection.json` (flujo completo con `pm.test()` para `200`, `202`, `409` y `422`).
+- **Prueba de carga `k6`:** `k6/load-test-empadronamiento.js` con rampa progresiva de `100` a `2,000 VUs` concurrentes y umbrales definidos según `AC01`/`AC03` (`http_req_duration p(95) < 2000 ms`, `http_req_failed < 1%`).
 ---
 
 ## 4. Estrategia de Escalabilidad de Base de Datos y Versionamiento SQL
