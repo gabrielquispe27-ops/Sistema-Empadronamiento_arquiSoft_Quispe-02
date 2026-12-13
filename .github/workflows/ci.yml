@@ -78,6 +78,12 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: root
 
+      - name: Validar script SQL en GitHub e índices de escalabilidad (database/sql/padron_db.sql)
+        run: |
+          command -v mysql >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq mysql-client)
+          mysql -h 127.0.0.1 -P 3306 -u root -proot -e "DROP DATABASE IF EXISTS padron_db_sql_check; CREATE DATABASE padron_db_sql_check CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql -h 127.0.0.1 -P 3306 -u root -proot padron_db_sql_check < database/sql/padron_db.sql
+          mysql -h 127.0.0.1 -P 3306 -u root -proot padron_db_sql_check -e "SHOW TABLES; SHOW INDEX FROM damnificados;"
       - name: Generar y validar especificación OpenAPI 3.0 (L5-Swagger)
         run: |
           php artisan l5-swagger:generate
