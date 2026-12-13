@@ -222,7 +222,7 @@ Calcular métricas consolidadas de empadronamiento y el porcentaje de cobertura 
 2. `ReporteController::index()` invoca a `ReporteService::obtenerMetricasPorZona()`.
 3. `ReporteService` utiliza `Illuminate\Contracts\Cache\Repository::remember('reportes:metricas_por_zona', 60, ...)`:
    - Si existe en Redis Cache (DB 1), retorna la estructura inmediatamente en $< 5\text{ ms}$.
-   - Si expiró, invoca a `ZonaRepositoryInterface::listarConConteoDamnificados()`, calcula para cada zona el porcentaje de cobertura $\min\left(\frac{\text{empadronados}}{\text{poblacion\_estimada}} \times 100, 100\right)$ redondeado a 2 decimales, almacena el resultado en Redis y lo retorna.
+   - Si expiró, invoca a `ZonaRepositoryInterface::listarConConteoDamnificados()`, calcula para cada zona el porcentaje de cobertura $\min\left(\frac{\text{empadronados}}{\text{población estimada}} \times 100, 100\right)$ redondeado a 2 decimales, almacena el resultado en Redis y lo retorna.
 
 #### C. Criterios de Aceptación Verificables
 | ID | Escenario (Given / When / Then) | Resultado / Código HTTP Esperado |
