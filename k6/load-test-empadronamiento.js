@@ -1,4 +1,4 @@
-import http from 'k6/http';
+noimport http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter, Rate, Trend } from 'k6/metrics';
 
