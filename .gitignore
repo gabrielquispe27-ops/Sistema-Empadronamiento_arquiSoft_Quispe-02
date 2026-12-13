@@ -5,3 +5,7 @@ rr
 /rr
 .rr.yaml.bak
 k6-resultado-*.txt
+/node_modules
+/playwright-report
+/test-results
+/blob-report

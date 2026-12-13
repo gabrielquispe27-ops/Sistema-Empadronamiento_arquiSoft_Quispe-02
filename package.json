@@ -1,0 +1,31 @@
+{
+    "name":  "sistema-empadronamiento_arquisoft_quispe-02",
+    "version":  "1.0.0",
+    "description":  "Repositorio de documentaciÃ³n arquitectÃ³nica y diseÃ±o de software para el **Sistema de Empadronamiento en Zonas de Emergencia**, desarrollado como caso de estudio en el curso de Laboratorio de Arquitectura de Software.",
+    "main":  "index.js",
+    "directories":  {
+                        "doc":  "docs",
+                        "test":  "tests"
+                    },
+    "scripts":  {
+                    "test:e2e":  "playwright test",
+                    "test:e2e:headed":  "playwright test --headed",
+                    "test:e2e:report":  "playwright show-report"
+                },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/gabrielquispe27-ops/Sistema-Empadronamiento_arquiSoft_Quispe-02.git"
+                   },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "bugs":  {
+                 "url":  "https://github.com/gabrielquispe27-ops/Sistema-Empadronamiento_arquiSoft_Quispe-02/issues"
+             },
+    "homepage":  "https://github.com/gabrielquispe27-ops/Sistema-Empadronamiento_arquiSoft_Quispe-02#readme",
+    "devDependencies":  {
+                            "@playwright/test":  "^1.66.0"
+                        }
+}

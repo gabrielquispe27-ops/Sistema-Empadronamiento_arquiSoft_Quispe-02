@@ -1,4 +1,4 @@
-name: CI - Laravel 11 Empadronamiento (Tests, Swagger & Coverage)
+name: CI - Laravel 11 Empadronamiento (Tests, E2E, Swagger & Coverage)
 
 on:
   push:
@@ -104,3 +104,108 @@ jobs:
           path: |
             storage/logs/clover.xml
             storage/api-docs/api-docs.json
+
+  e2e-playwright:
+    name: Pruebas End-to-End (Playwright + Chromium)
+    needs: laravel-ci
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: padron_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, curl, redis, bcmath
+          tools: composer:v2
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias de Composer
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Instalar dependencias de Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Preparar entorno (.env), migraciones y seeders para E2E
+        run: |
+          cp .env.example .env
+          sed -i 's/\r$//' .env
+          grep -Ev '^(APP_URL|DB_CONNECTION|DB_HOST|DB_PORT|DB_DATABASE|DB_USERNAME|DB_PASSWORD|REDIS_CLIENT|REDIS_HOST|REDIS_PORT|SESSION_SECURE_COOKIE)=' .env > .env.tmp && mv .env.tmp .env
+          cat << 'EOF' >> .env
+          APP_URL=http://127.0.0.1:8000
+          DB_CONNECTION=mysql
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_DATABASE=padron_db
+          DB_USERNAME=root
+          DB_PASSWORD=root
+          REDIS_CLIENT=predis
+          REDIS_HOST=127.0.0.1
+          REDIS_PORT=6379
+          SESSION_SECURE_COOKIE=false
+          EOF
+          php artisan key:generate --ansi
+          php artisan config:clear
+          php artisan migrate:fresh --seed --force
+
+      - name: Levantar Laravel + Queue Worker y ejecutar Pruebas E2E (Playwright)
+        run: |
+          php artisan queue:work --sleep=1 --tries=3 > storage/logs/queue-e2e.log 2>&1 &
+          php artisan serve --host=127.0.0.1 --port=8000 > storage/logs/serve-e2e.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sSf http://127.0.0.1:8000/login > /dev/null; then
+              echo "Servidor Laravel listo en http://127.0.0.1:8000"
+              break
+            fi
+            sleep 1
+          done
+          npx playwright test
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8000
+
+      - name: Mostrar logs de diagnóstico en caso de fallo
+        if: failure()
+        run: |
+          echo "=== serve-e2e.log ===" && tail -n 40 storage/logs/serve-e2e.log || true
+          echo "=== queue-e2e.log ===" && tail -n 40 storage/logs/queue-e2e.log || true
+          echo "=== laravel.log ===" && tail -n 80 storage/logs/laravel.log || true
+
+      - name: Publicar reporte HTML de Playwright (con capturas)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-report
+          path: playwright-report/
