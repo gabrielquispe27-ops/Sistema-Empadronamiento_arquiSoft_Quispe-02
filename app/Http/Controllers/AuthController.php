@@ -89,6 +89,12 @@ class AuthController extends Controller
             ], 200);
         }
 
+        $user = User::where('email', (string) $datos['email'])->first();
+        if ($user !== null) {
+            \Illuminate\Support\Facades\Auth::guard('web')->login($user);
+            $request->session()->regenerate();
+        }
+
         session(['sanctum_token' => $token]);
 
         return redirect()
@@ -115,6 +121,7 @@ class AuthController extends Controller
             ], 200);
         }
 
+        \Illuminate\Support\Facades\Auth::guard('web')->logout();
         $request->session()->forget('sanctum_token');
         $request->session()->invalidate();
         $request->session()->regenerateToken();
