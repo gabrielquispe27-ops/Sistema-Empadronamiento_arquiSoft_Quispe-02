@@ -8,7 +8,7 @@ on:
 
 jobs:
   laravel-ci:
-    name: PHP 8.2 / MySQL 8 / Redis 7 / PHPUnit & L5-Swagger
+    name: PHP 8.3 / MySQL 8 / Redis 7 / PHPUnit & L5-Swagger
     runs-on: ubuntu-latest
 
     services:
@@ -39,10 +39,10 @@ jobs:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar PHP 8.2 con PCOV para Cobertura
+      - name: Configurar PHP 8.3 con PCOV para Cobertura
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, curl, redis, bcmath
           coverage: pcov
           tools: composer:v2
