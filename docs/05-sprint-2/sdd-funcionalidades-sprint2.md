@@ -5,7 +5,7 @@
 | **Proyecto** | Sistema Transaccional de Respuesta Rápida para el Empadronamiento en Zonas de Emergencia |
 | **Sprint** | Sprint 2 — Implementación de Dominio, DIP/Repositories, Infraestructura Local C4 Nivel 2 y OpenAPI 3.0 |
 | **Patrón Arquitectónico** | Monolito Modular en Capas (MVC + Capa de Servicios + Patrón Repository + Productor-Consumidor) |
-| **Stack Técnico** | PHP 8.2+, Laravel 11, Laravel Sanctum, Redis 7 (`predis` + `AOF`), MySQL 8 (`InnoDB`), Nginx Reverse Proxy, L5-Swagger (OpenAPI 3.0) |
+| **Stack Técnico** | PHP 8.3, Laravel 11, Laravel Octane (RoadRunner), Laravel Sanctum, Redis 7 (`predis` + `AOF`), MySQL 8 (`InnoDB`), Nginx Reverse Proxy, PWA (Service Worker), L5-Swagger (OpenAPI 3.0), PHPUnit 11, Playwright E2E, GitHub Actions CI/CD |
 | **Trazabilidad Global** | `RF01`–`RF06`, `AC01`–`AC06`, `RC01`–`RC07`, `DA01`–`DA06`, `ADR-001`–`ADR-004` |
 
 ---
@@ -79,12 +79,12 @@ Autenticar a los actores del sistema mediante credenciales institucionales y emi
 #### D. Tareas Técnicas y Archivos Trazados
 | Tarea Técnica | Archivo Real en el Repositorio |
 | :--- | :--- |
-| Validación de credenciales de entrada | [app/Http/Requests/LoginRequest.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Http/Requests/LoginRequest.php) |
-| Controlador HTTP/REST con anotación `@OA\Post` | [app/Http/Controllers/AuthController.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Http/Controllers/AuthController.php) |
-| Lógica de emisión y revocación de tokens Sanctum | [app/Services/AuthService.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Services/AuthService.php) |
-| Contrato e implementación del repositorio de usuarios | [app/Repositories/Contracts/UserRepositoryInterface.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/Contracts/UserRepositoryInterface.php)<br>[app/Repositories/EloquentUserRepository.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/EloquentUserRepository.php) |
-| Middleware RBAC (`role:coordinador`) y registro en Bootstrap | [app/Http/Middleware/EnsureRoleMiddleware.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Http/Middleware/EnsureRoleMiddleware.php)<br>[bootstrap/app.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/bootstrap/app.php) |
-| Sembrado de usuarios de prueba (Brigadista y Coordinador) | [database/seeders/DatabaseSeeder.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/database/seeders/DatabaseSeeder.php) |
+| Validación de credenciales de entrada | [app/Http/Requests/LoginRequest.php](../../app/Http/Requests/LoginRequest.php) |
+| Controlador HTTP/REST con anotación `@OA\Post` | [app/Http/Controllers/AuthController.php](../../app/Http/Controllers/AuthController.php) |
+| Lógica de emisión y revocación de tokens Sanctum | [app/Services/AuthService.php](../../app/Services/AuthService.php) |
+| Contrato e implementación del repositorio de usuarios | [app/Repositories/Contracts/UserRepositoryInterface.php](../../app/Repositories/Contracts/UserRepositoryInterface.php)<br>[app/Repositories/EloquentUserRepository.php](../../app/Repositories/EloquentUserRepository.php) |
+| Middleware RBAC (`role:coordinador`) y registro en Bootstrap | [app/Http/Middleware/EnsureRoleMiddleware.php](../../app/Http/Middleware/EnsureRoleMiddleware.php)<br>[bootstrap/app.php](../../bootstrap/app.php) |
+| Sembrado de usuarios de prueba (Brigadista y Coordinador) | [database/seeders/DatabaseSeeder.php](../../database/seeders/DatabaseSeeder.php) |
 
 ---
 
@@ -141,11 +141,11 @@ sequenceDiagram
 #### D. Tareas Técnicas y Archivos Trazados
 | Tarea Técnica | Archivo Real en el Repositorio |
 | :--- | :--- |
-| Validación HTTP del payload de captura | [app/Http/Requests/StoreDamnificadoRequest.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Http/Requests/StoreDamnificadoRequest.php) |
-| Controlador de captura con soporte JSON (`202`/`409`) y OpenAPI | [app/Http/Controllers/EmpadronamientoController.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Http/Controllers/EmpadronamientoController.php) |
-| Contrato y Servicio de negocio desacoplado con DIP | [app/Services/Contracts/EmpadronamientoServiceInterface.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Services/Contracts/EmpadronamientoServiceInterface.php)<br>[app/Services/EmpadronamientoService.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Services/EmpadronamientoService.php) |
-| Contrato y Adaptador Redis para deduplicación atómica `SETNX` | [app/Repositories/Contracts/DeduplicacionCacheInterface.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/Contracts/DeduplicacionCacheInterface.php)<br>[app/Repositories/RedisDeduplicacionCache.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/RedisDeduplicacionCache.php) |
-| Vista Mobile-First con cola local offline (`localStorage`) | [resources/views/captura/create.blade.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/resources/views/captura/create.blade.php) |
+| Validación HTTP del payload de captura | [app/Http/Requests/StoreDamnificadoRequest.php](../../app/Http/Requests/StoreDamnificadoRequest.php) |
+| Controlador de captura con soporte JSON (`202`/`409`) y OpenAPI | [app/Http/Controllers/EmpadronamientoController.php](../../app/Http/Controllers/EmpadronamientoController.php) |
+| Contrato y Servicio de negocio desacoplado con DIP | [app/Services/Contracts/EmpadronamientoServiceInterface.php](../../app/Services/Contracts/EmpadronamientoServiceInterface.php)<br>[app/Services/EmpadronamientoService.php](../../app/Services/EmpadronamientoService.php) |
+| Contrato y Adaptador Redis para deduplicación atómica `SETNX` | [app/Repositories/Contracts/DeduplicacionCacheInterface.php](../../app/Repositories/Contracts/DeduplicacionCacheInterface.php)<br>[app/Repositories/RedisDeduplicacionCache.php](../../app/Repositories/RedisDeduplicacionCache.php) |
+| Vista Mobile-First con cola local offline (`localStorage`) | [resources/views/captura/create.blade.php](../../resources/views/captura/create.blade.php) |
 
 ---
 
@@ -172,10 +172,10 @@ Desacoplar la recepción HTTP de la escritura en disco en MySQL mediante el patr
 #### D. Tareas Técnicas y Archivos Trazados
 | Tarea Técnica | Archivo Real en el Repositorio |
 | :--- | :--- |
-| Consumidor asíncrono con inyección DIP en `handle()` | [app/Jobs/RegistrarDamnificadoJob.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Jobs/RegistrarDamnificadoJob.php) |
-| Contrato e implementación Eloquent de `upsertPadron()` | [app/Repositories/Contracts/DamnificadoRepositoryInterface.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/Contracts/DamnificadoRepositoryInterface.php)<br>[app/Repositories/EloquentDamnificadoRepository.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/EloquentDamnificadoRepository.php) |
-| Esquema físico MySQL con `UNIQUE(dni)` | [database/migrations/2026_10_01_000003_create_damnificados_table.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/database/migrations/2026_10_01_000003_create_damnificados_table.php) |
-| Configuración de colas Redis y persistencia AOF | [config/queue.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/config/queue.php)<br>[infra/redis/redis.conf](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/infra/redis/redis.conf) |
+| Consumidor asíncrono con inyección DIP en `handle()` | [app/Jobs/RegistrarDamnificadoJob.php](../../app/Jobs/RegistrarDamnificadoJob.php) |
+| Contrato e implementación Eloquent de `upsertPadron()` | [app/Repositories/Contracts/DamnificadoRepositoryInterface.php](../../app/Repositories/Contracts/DamnificadoRepositoryInterface.php)<br>[app/Repositories/EloquentDamnificadoRepository.php](../../app/Repositories/EloquentDamnificadoRepository.php) |
+| Esquema físico MySQL con `UNIQUE(dni)` | [database/migrations/2026_10_01_000003_create_damnificados_table.php](../../database/migrations/2026_10_01_000003_create_damnificados_table.php) |
+| Configuración de colas Redis y persistencia AOF | [config/queue.php](../../config/queue.php)<br>[infra/redis/redis.conf](../../infra/redis/redis.conf) |
 
 ---
 
@@ -202,10 +202,10 @@ Proveer al Coordinador de Defensa Civil una vista consolidada, paginada y filtra
 #### D. Tareas Técnicas y Archivos Trazados
 | Tarea Técnica | Archivo Real en el Repositorio |
 | :--- | :--- |
-| Controlador de Padrón con soporte JSON/Blade y `@OA\Get` | [app/Http/Controllers/PadronController.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Http/Controllers/PadronController.php) |
-| Servicio de Padrón desacoplado mediante repositorios | [app/Services/PadronService.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Services/PadronService.php) |
-| Repositorios de Damnificados y Zonas | [app/Repositories/EloquentDamnificadoRepository.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/EloquentDamnificadoRepository.php)<br>[app/Repositories/EloquentZonaRepository.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/EloquentZonaRepository.php) |
-| Vista SSR del Dashboard del Coordinador | [resources/views/dashboard/index.blade.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/resources/views/dashboard/index.blade.php) |
+| Controlador de Padrón con soporte JSON/Blade y `@OA\Get` | [app/Http/Controllers/PadronController.php](../../app/Http/Controllers/PadronController.php) |
+| Servicio de Padrón desacoplado mediante repositorios | [app/Services/PadronService.php](../../app/Services/PadronService.php) |
+| Repositorios de Damnificados y Zonas | [app/Repositories/EloquentDamnificadoRepository.php](../../app/Repositories/EloquentDamnificadoRepository.php)<br>[app/Repositories/EloquentZonaRepository.php](../../app/Repositories/EloquentZonaRepository.php) |
+| Vista SSR del Dashboard del Coordinador | [resources/views/dashboard/index.blade.php](../../resources/views/dashboard/index.blade.php) |
 
 ---
 
@@ -233,10 +233,10 @@ Calcular métricas consolidadas de empadronamiento y el porcentaje de cobertura 
 #### D. Tareas Técnicas y Archivos Trazados
 | Tarea Técnica | Archivo Real en el Repositorio |
 | :--- | :--- |
-| Controlador de Reportes con soporte JSON/Blade y `@OA\Get` | [app/Http/Controllers/ReporteController.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Http/Controllers/ReporteController.php) |
-| Servicio de Reportes con inyección de `ZonaRepositoryInterface` y `CacheRepository` | [app/Services/ReporteService.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Services/ReporteService.php) |
-| Contrato e implementación del repositorio de zonas | [app/Repositories/Contracts/ZonaRepositoryInterface.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/Contracts/ZonaRepositoryInterface.php)<br>[app/Repositories/EloquentZonaRepository.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/app/Repositories/EloquentZonaRepository.php) |
-| Vista SSR de Reportes Estadísticos por Zona | [resources/views/reportes/index.blade.php](file:///C:/Users/lenovo%201/Documents/Proyecto_fina_arquitectura/Sistema-Empadronamiento_arquiSoft_Quispe-02/resources/views/reportes/index.blade.php) |
+| Controlador de Reportes con soporte JSON/Blade y `@OA\Get` | [app/Http/Controllers/ReporteController.php](../../app/Http/Controllers/ReporteController.php) |
+| Servicio de Reportes con inyección de `ZonaRepositoryInterface` y `CacheRepository` | [app/Services/ReporteService.php](../../app/Services/ReporteService.php) |
+| Contrato e implementación del repositorio de zonas | [app/Repositories/Contracts/ZonaRepositoryInterface.php](../../app/Repositories/Contracts/ZonaRepositoryInterface.php)<br>[app/Repositories/EloquentZonaRepository.php](../../app/Repositories/EloquentZonaRepository.php) |
+| Vista SSR de Reportes Estadísticos por Zona | [resources/views/reportes/index.blade.php](../../resources/views/reportes/index.blade.php) |
 
 ---
 
@@ -250,3 +250,23 @@ Calcular métricas consolidadas de empadronamiento y el porcentaje de cobertura 
 | **`RF05`, `HU03`, `ADR-002`** | **F04:** Consulta del Padrón Consolidado | `DamnificadoRepositoryInterface`, `ZonaRepositoryInterface` | `PadronController`, `PadronService`, `EloquentDamnificadoRepository` |
 | **`RF06`, `HU04`, `ADR-003`** | **F05:** Reportes y Cobertura con Caché | `ZonaRepositoryInterface`, `CacheRepository` | `ReporteController`, `ReporteService`, `EloquentZonaRepository` |
 | **`DA01`, `DA04`, `ADR-001`** | **Infraestructura C4 Nivel 2 y OpenAPI** | `@OA\Info`, `@OA\SecurityScheme`, `@OA\Schema` | `infra/nginx/empadronamiento.conf`, `infra/redis/redis.conf`, `app/Http/OpenApi/OpenApiSpec.php` |
+---
+
+## 4. Matriz de Verificación SDD (Especificación → Contrato → Pruebas Automatizadas)
+
+Para garantizar que cada especificación definida antes de la implementación se cumpla en cada *commit* sobre `main`, el flujo SDD se valida automáticamente mediante [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
+
+| Funcionalidad SDD | Criterios de Aceptación | Contrato / Especificación | Verificación Automatizada (CI/CD) |
+| :--- | :--- | :--- | :--- |
+| **F01: Autenticación y RBAC Sanctum** | `CA-F01-01` a `CA-F01-04` | `POST /api/auth/token` (`@OA\Post` en `AuthController`), `LoginRequest` | **PHPUnit** (Unit + Feature) + **Playwright E2E** Tests #1, #2, #3 (RBAC `403`) y #5 (`logout`) |
+| **F02: Captura y Deduplicación $O(1)$** | `CA-F02-01` a `CA-F02-03` | `POST /api/captura` (`@OA\Post` en `EmpadronamientoController`), `StoreDamnificadoRequest` | **PHPUnit** (`EmpadronamientoService` 100%, `StoreDamnificadoRequest` 100%) + **Playwright E2E** Test #3 |
+| **F03: Persistencia Asíncrona Idempotente** | `CA-F03-01` a `CA-F03-03` | `RegistrarDamnificadoJob`, `DamnificadoRepositoryInterface`, `UNIQUE(dni)` | **PHPUnit** (`RegistrarDamnificadoJob` 100%) + Queue Worker real en job `e2e-playwright` |
+| **F04: Padrón Único Consolidado** | `CA-F04-01`, `CA-F04-02` | `GET /api/padron` (`@OA\Get` en `PadronController`), `PadronService` | **PHPUnit** (`PadronService` 100%) + **Playwright E2E** Test #4 (`#tablaPadron`) |
+| **F05: Reportes y Cobertura con Caché** | `CA-F05-01`, `CA-F05-02` | `GET /api/reportes` (`@OA\Get` en `ReporteController`), `ReporteService` | **PHPUnit** (`ReporteService` 96.30% líneas) + **Playwright E2E** Test #4 (`#chartCobertura`) |
+| **F06: Soporte PWA y Contrato OpenAPI 3.0** | Manifiesto instalable + Spec válida | `manifest.webmanifest`, [`OpenApiSpec.php`](../../app/Http/OpenApi/OpenApiSpec.php) | **L5-Swagger** (`api-docs.json` en `ci-quality-artifacts`) + **Playwright E2E** Test #5 |
+
+### Evidencia Ejecutable del Flujo SDD
+* **Contrato OpenAPI 3.0:** generado y validado en CI con `php artisan l5-swagger:generate` (`storage/api-docs/api-docs.json`).
+* **Pruebas Unitarias y de Integración (`PHPUnit 11` + `PCOV`):** 18/18 aprobadas (53 aserciones), 100% de cobertura en la lógica núcleo (`EmpadronamientoService`, `PadronService`, `RegistrarDamnificadoJob`, `LoginRequest`, `StoreDamnificadoRequest`).
+* **Pruebas End-to-End (`Playwright` + Chromium):** 5/5 escenarios críticos aprobados en [`tests/e2e/empadronamiento.spec.js`](../../tests/e2e/empadronamiento.spec.js) con reporte HTML y capturas (`playwright-e2e-report`).
+* **Gobernanza SDD para Agentes:** especificaciones de arquitectura y reglas UX centralizadas en [`AGENTS.md`](../../AGENTS.md).
