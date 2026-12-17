@@ -43,3 +43,5 @@ Route::middleware(['auth:sanctum'])->group(function (): void {
         ->middleware('role:coordinador')
         ->name('reportes.index');
 });
+
+Route::redirect('/', '/login');
